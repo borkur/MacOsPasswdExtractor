@@ -61,7 +61,26 @@ To dump the whole entry as JSON instead (this prints the full password):
 | `--service NAME` | Keychain item name to look up (default: `NatWest`). Matches the item's label or its service/server field. |
 | `--all` | Print the whole entry (`title`, `username`, `password`, `site`) as JSON. No positions needed. **This prints the full password.** |
 | `--list` | List the password items in your keychain as JSON (`type`, `label`, `service`, `account`). Passwords are never read. Use it to find the right name for `--service`. |
+| `--lastpass` | Read from LastPass instead of the macOS Keychain. Works with the positions, `--all` and `--list`. See [LastPass](#lastpass). |
 | `--debug` | Print each `security` lookup that is tried, with its exit code and error. The password is never printed. |
+
+## LastPass
+
+`--lastpass` uses the [LastPass CLI](https://github.com/lastpass/lastpass-cli) (`lpass`) instead of the Keychain.
+
+```
+brew install lastpass-cli
+lpass login you@example.com
+./pwchars.py 4 7 15 --lastpass --service NatWest
+./pwchars.py --all --lastpass --service NatWest
+./pwchars.py --list --lastpass
+```
+
+- `--service` is the LastPass item name (or its full path or id).
+- With `--all`, `site` is the item's URL.
+- `--list` prints `fullname`, `label`, `account` and `service` (URL) for each item. Passwords are not read.
+- If several items match, the first is used and a warning is printed to stderr.
+- You must be logged in to `lpass`; the script doesn't handle your master password.
 
 ## Troubleshooting
 
