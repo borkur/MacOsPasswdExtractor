@@ -2,7 +2,7 @@
 
 A small macOS command-line tool that prints selected characters from a password stored in your Keychain. It's handy for sites such as NatWest that ask for "the 4th, 7th and 15th character" of your password.
 
-Only the requested characters are printed. The full password is never shown.
+By default only the requested characters are printed. The full password is shown only if you pass `--all`.
 
 ## Requirements
 
@@ -37,11 +37,29 @@ Character 15: x
 
 Positions start at 1, and exactly three are required.
 
+To dump the whole entry as JSON instead (this prints the full password):
+
+```
+./pwchars.py --all
+```
+
+```json
+{
+  "title": "NatWest",
+  "username": "your-username",
+  "password": "...",
+  "site": "NatWest"
+}
+```
+
+`site` is the item's server field, falling back to its service name.
+
 ### Options
 
 | Option | Description |
 | --- | --- |
 | `--service NAME` | Keychain item name to look up (default: `NatWest`). Matches the item's label or its service/server field. |
+| `--all` | Print the whole entry (`title`, `username`, `password`, `site`) as JSON. No positions needed. **This prints the full password.** |
 | `--debug` | Print each `security` lookup that is tried, with its exit code and error. The password is never printed. |
 
 ## Troubleshooting
