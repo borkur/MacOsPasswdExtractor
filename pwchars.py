@@ -4,6 +4,7 @@
 Usage:
     ./pwchars.py 4 7 15
     ./pwchars.py 4 7 15 --service "NatWest"      # keychain item name / server
+    ./pwchars.py --list                          # list keychain items (no passwords)
     ./pwchars.py --all                           # whole entry as JSON (includes the full password!)
 
 The full password is never printed; only the requested characters.
@@ -69,13 +70,36 @@ def fetch_entry(service: str, debug: bool = False) -> dict:
     sys.exit(f"No keychain item found for '{service}'. Use --service to set its name.")
 
 
+def list_items() -> list:
+    """List password items (metadata only, no secrets) from the keychain search list."""
+    result = subprocess.run(["security", "dump-keychain"], capture_output=True, text=True)
+    if result.returncode != 0:
+        sys.exit(f"security dump-keychain failed: {result.stderr.strip()}")
+    items = set()
+    for record in re.split(r"^keychain: ", result.stdout, flags=re.M):
+        m = re.search(r'^class: "(genp|inet)"', record, re.M)
+        if not m:
+            continue
+        kind = "internet" if m.group(1) == "inet" else "generic"
+        label = parse_attr(record, "0x00000007") or parse_attr(record, "labl")
+        service = parse_attr(record, "srvr") or parse_attr(record, "svce")
+        account = parse_attr(record, "acct")
+        items.add((kind, label or "", service or "", account or ""))
+    return sorted(items, key=lambda i: (i[1].lower(), i[2].lower(), i[3].lower()))
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     p.add_argument("positions", nargs="*", type=int, metavar="N", help="three 1-based positions")
     p.add_argument("--all", action="store_true", help="print the entire entry (title, username, password, site) as JSON")
+    p.add_argument("--list", action="store_true", help="list the password items in the keychain (no passwords shown)")
     p.add_argument("--service", default=DEFAULT_SERVICE, help=f"keychain item name (default: {DEFAULT_SERVICE})")
     p.add_argument("--debug", action="store_true", help="show the keychain lookups being tried (never prints the password)")
     args = p.parse_args()
+
+    if args.list:
+        print(json.dumps([dict(zip(("type", "label", "service", "account"), i)) for i in list_items()], indent=2))
+        return
 
     if args.all:
         print(json.dumps(fetch_entry(args.service, args.debug), indent=2))

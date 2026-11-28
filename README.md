@@ -60,6 +60,7 @@ To dump the whole entry as JSON instead (this prints the full password):
 | --- | --- |
 | `--service NAME` | Keychain item name to look up (default: `NatWest`). Matches the item's label or its service/server field. |
 | `--all` | Print the whole entry (`title`, `username`, `password`, `site`) as JSON. No positions needed. **This prints the full password.** |
+| `--list` | List the password items in your keychain as JSON (`type`, `label`, `service`, `account`). Passwords are never read. Use it to find the right name for `--service`. |
 | `--debug` | Print each `security` lookup that is tried, with its exit code and error. The password is never printed. |
 
 ## Troubleshooting
